@@ -1,6 +1,8 @@
+import { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import useAuthStore from './stores/authStore';
+import { useThemeStore } from './stores/themeStore';
 import Layout from './components/Layout';
 import Landing from './pages/Landing';
 import Login from './pages/Login';
@@ -15,6 +17,7 @@ import MoodPlaylist from './pages/MoodPlaylist';
 import Analytics from './pages/Analytics';
 import LikedTracks from './pages/LikedTracks';
 import History from './pages/History';
+import Settings from './pages/Settings';
 import './index.css';
 
 // Protected Route wrapper
@@ -40,6 +43,12 @@ const PublicRoute = ({ children }) => {
 };
 
 function App() {
+  const { initTheme } = useThemeStore();
+
+  useEffect(() => {
+    initTheme();
+  }, [initTheme]);
+
   return (
     <Router>
       <Toaster
@@ -116,6 +125,7 @@ function App() {
           <Route path="analytics" element={<Analytics />} />
           <Route path="liked" element={<LikedTracks />} />
           <Route path="history" element={<History />} />
+          <Route path="settings" element={<Settings />} />
         </Route>
 
         {/* Catch all */}

@@ -56,36 +56,37 @@ const Home = () => {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
-        <Loader2 className="w-8 h-8 animate-spin text-accent-500" />
+        <Loader2 className="w-8 h-8 animate-spin text-fuchsia-500" />
       </div>
     );
   }
 
   return (
-    <div className="space-y-10 animate-fade-in">
+    <div className="space-y-8 animate-fade-in">
       {/* Hero Section */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-accent-600/30 via-primary-600/20 to-dark-900 p-8 lg:p-12">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-accent-500/20 rounded-full blur-3xl" />
-        <div className="absolute bottom-0 left-0 w-64 h-64 bg-primary-500/20 rounded-full blur-3xl" />
+      <div className="relative overflow-hidden rounded-2xl glass-deep p-6 lg:p-8 morph-bg">
+        <div className="absolute top-0 right-0 w-80 h-80 bg-fuchsia-500/15 rounded-full blur-3xl float-slow" />
+        <div className="absolute bottom-0 left-0 w-56 h-56 bg-cyan-500/15 rounded-full blur-3xl float-medium" />
+        <div className="absolute top-1/2 left-1/2 w-40 h-40 bg-purple-500/10 rounded-full blur-2xl float-fast" />
         
         <div className="relative z-10">
-          <p className="text-accent-400 font-medium mb-2">{getGreeting()}</p>
-          <h1 className="text-4xl lg:text-5xl font-bold font-display text-white mb-4">
-            {user?.username || 'Music Lover'}
+          <p className="text-fuchsia-400 font-medium text-sm mb-1 animate-slide-in">{getGreeting()}</p>
+          <h1 className="text-3xl lg:text-4xl font-bold text-[rgb(var(--text-primary))] mb-3 text-reveal">
+            <span style={{ animationDelay: '0.1s' }}>{user?.username || 'Music Lover'}</span>
           </h1>
-          <p className="text-dark-300 text-lg mb-6 max-w-xl">
+          <p className="text-[rgb(var(--text-secondary))] mb-5 max-w-lg animate-fade-in" style={{ animationDelay: '0.2s' }}>
             Discover new music, create playlists, and enjoy real-time streaming with VibeTunes.
           </p>
-          <div className="flex gap-4">
+          <div className="flex gap-3 animate-fade-in" style={{ animationDelay: '0.3s' }}>
             <button
               onClick={() => handlePlayAll(trending)}
-              className="btn-primary flex items-center gap-2"
+              className="btn-primary flex items-center gap-2 text-sm btn-glow hover:scale-105 active:scale-95 transition-transform"
             >
-              <Play className="w-5 h-5" />
+              <Play className="w-4 h-4" />
               Play Trending
             </button>
-            <Link to="/app/mood" className="btn-secondary flex items-center gap-2">
-              <Sparkles className="w-5 h-5" />
+            <Link to="/app/mood" className="btn-secondary flex items-center gap-2 text-sm hover:scale-105 active:scale-95 transition-transform">
+              <Sparkles className="w-4 h-4" />
               Mood Playlist
             </Link>
           </div>
@@ -94,15 +95,13 @@ const Home = () => {
 
       {/* Recently Played */}
       {recentlyPlayed.length > 0 && (
-        <section>
-          <div className="flex items-center justify-between mb-6">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-primary-500/20 flex items-center justify-center">
-                <Clock className="w-5 h-5 text-primary-400" />
-              </div>
-              <h2 className="text-2xl font-bold">Recently Played</h2>
+        <section className="animate-fade-in" style={{ animationDelay: '0.1s' }}>
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2">
+              <Clock className="w-5 h-5 text-cyan-400 animate-pulse" />
+              <h2 className="text-xl font-bold text-[rgb(var(--text-primary))]">Recently Played</h2>
             </div>
-            <Link to="/app/history" className="text-dark-400 hover:text-white flex items-center gap-1 text-sm">
+            <Link to="/app/history" className="text-[rgb(var(--text-muted))] hover:text-[rgb(var(--text-primary))] flex items-center gap-1 text-sm">
               View all <ChevronRight className="w-4 h-4" />
             </Link>
           </div>
@@ -136,16 +135,17 @@ const Home = () => {
       )}
 
       {/* Trending Now */}
-      <section>
-        <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-accent-500/20 flex items-center justify-center">
-              <TrendingUp className="w-5 h-5 text-accent-400" />
-            </div>
-            <h2 className="text-2xl font-bold">Trending Now</h2>
+      <section className="animate-fade-in" style={{ animationDelay: '0.2s' }}>
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-2">
+            <TrendingUp className="w-5 h-5 text-fuchsia-400" />
+            <h2 className="text-xl font-bold text-[rgb(var(--text-primary))]">Trending Now</h2>
+            <span className="px-2 py-0.5 text-[10px] font-bold bg-gradient-to-r from-fuchsia-500 to-purple-500 
+                           text-white rounded-full animate-pulse">HOT</span>
           </div>
-          <Link to="/app/explore" className="text-dark-400 hover:text-white flex items-center gap-1 text-sm">
-            View all <ChevronRight className="w-4 h-4" />
+          <Link to="/app/explore" className="text-[rgb(var(--text-muted))] hover:text-fuchsia-400 
+                                             flex items-center gap-1 text-sm transition-colors group">
+            View all <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
           </Link>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
@@ -161,47 +161,54 @@ const Home = () => {
       </section>
 
       {/* Browse Genres */}
-      <section>
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-2xl font-bold">Browse Genres</h2>
-          <Link to="/app/explore" className="text-dark-400 hover:text-white flex items-center gap-1 text-sm">
-            View all <ChevronRight className="w-4 h-4" />
+      <section className="animate-fade-in" style={{ animationDelay: '0.3s' }}>
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-xl font-bold text-[rgb(var(--text-primary))]">Browse Genres</h2>
+          <Link to="/app/explore" className="text-[rgb(var(--text-muted))] hover:text-fuchsia-400 
+                                             flex items-center gap-1 text-sm transition-colors group">
+            View all <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
           </Link>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-          {genres.map((genre) => (
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+          {genres.map((genre, index) => (
             <Link
               key={genre.id}
               to={`/app/explore?genre=${genre.id}`}
-              className="glass-card p-6 hover:bg-dark-800/60 transition-all duration-300 
-                       group cursor-pointer hover:scale-[1.02]"
+              className="glass-card p-4 transition-all duration-300 card-shine stagger-item
+                       group cursor-pointer hover:scale-105 hover:-translate-y-1"
               style={{ 
                 background: `linear-gradient(135deg, ${genre.color}20, transparent)`,
-                borderColor: `${genre.color}30`
+                borderColor: `${genre.color}30`,
+                animationDelay: `${index * 0.05}s`
               }}
             >
-              <h3 className="text-lg font-semibold text-white group-hover:text-accent-400 transition-colors">
+              <h3 className="text-base font-semibold text-[rgb(var(--text-primary))] 
+                           group-hover:text-fuchsia-400 transition-colors">
                 {genre.name}
               </h3>
+              <div className="w-8 h-1 rounded-full mt-2 transition-all duration-300 
+                            group-hover:w-full opacity-60 group-hover:opacity-100"
+                   style={{ background: genre.color }} />
             </Link>
           ))}
         </div>
       </section>
 
       {/* New Releases */}
-      <section>
-        <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-green-500/20 flex items-center justify-center">
-              <Sparkles className="w-5 h-5 text-green-400" />
-            </div>
-            <h2 className="text-2xl font-bold">New Releases</h2>
+      <section className="animate-fade-in" style={{ animationDelay: '0.4s' }}>
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-2">
+            <Sparkles className="w-5 h-5 text-emerald-400 animate-spin-slow" />
+            <h2 className="text-xl font-bold text-[rgb(var(--text-primary))]">New Releases</h2>
+            <span className="px-2 py-0.5 text-[10px] font-bold bg-gradient-to-r from-emerald-500 to-teal-500 
+                           text-white rounded-full">NEW</span>
           </div>
           <button
             onClick={() => handlePlayAll(newReleases)}
-            className="text-dark-400 hover:text-white flex items-center gap-1 text-sm"
+            className="text-[rgb(var(--text-muted))] hover:text-emerald-400 
+                     flex items-center gap-1 text-sm transition-colors group"
           >
-            <Play className="w-4 h-4" />
+            <Play className="w-4 h-4 group-hover:scale-110 transition-transform" />
             Play all
           </button>
         </div>
