@@ -4,9 +4,13 @@ import Sidebar from './Sidebar';
 import BottomPlayer from './BottomPlayer';
 import AudioPlayer from './AudioPlayer';
 import { useThemeStore } from '../stores/themeStore';
+import useKeyboardShortcuts from '../hooks/useKeyboardShortcuts';
 
 const Layout = () => {
   const { theme, cycleTheme } = useThemeStore();
+  
+  // Enable keyboard shortcuts
+  useKeyboardShortcuts();
 
   const getThemeIcon = () => {
     switch (theme) {

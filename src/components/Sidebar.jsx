@@ -2,7 +2,7 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import { 
   Home, Search, Library, Heart, Clock, 
   BarChart3, Sparkles, Plus, LogOut, Music2,
-  Compass, ListMusic, Radio, Settings
+  Compass, ListMusic, Radio, Settings, Users
 } from 'lucide-react';
 import useAuthStore from '../stores/authStore';
 import usePlaylistStore from '../stores/playlistStore';
@@ -45,6 +45,7 @@ const Sidebar = () => {
     { path: '/app/search', icon: Search, label: 'Search' },
     { path: '/app/explore', icon: Compass, label: 'Explore' },
     { path: '/app/discover', icon: Radio, label: 'For You' },
+    { path: '/app/friends', icon: Users, label: 'Friends' },
     { path: '/app/library', icon: Library, label: 'Library' },
   ];
 

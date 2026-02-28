@@ -109,3 +109,57 @@ CREATE TRIGGER update_playlists_updated_at
   BEFORE UPDATE ON playlists
   FOR EACH ROW
   EXECUTE FUNCTION update_updated_at_column();
+
+-- User profiles table (extended user info)
+CREATE TABLE IF NOT EXISTS user_profiles (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+  bio TEXT,
+  location VARCHAR(255),
+  website VARCHAR(500),
+  favorite_genres TEXT[], -- Array of genres
+  currently_listening VARCHAR(500), -- Current track
+  listening_status VARCHAR(50) DEFAULT 'offline', -- online, listening, idle, offline
+  last_seen TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  is_public BOOLEAN DEFAULT true,
+  show_listening_activity BOOLEAN DEFAULT true,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Friendships table
+CREATE TABLE IF NOT EXISTS friendships (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  requester_id UUID REFERENCES users(id) ON DELETE CASCADE,
+  addressee_id UUID REFERENCES users(id) ON DELETE CASCADE,
+  status VARCHAR(50) DEFAULT 'pending', -- pending, accepted, declined, blocked
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  UNIQUE(requester_id, addressee_id)
+);
+
+-- Activity feed table
+CREATE TABLE IF NOT EXISTS user_activity (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+  activity_type VARCHAR(100) NOT NULL, -- liked_track, created_playlist, started_listening, added_friend
+  title VARCHAR(500),
+  description TEXT,
+  metadata JSONB, -- Flexible data for different activity types
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Indexes for friends feature
+CREATE INDEX IF NOT EXISTS idx_user_profiles_user_id ON user_profiles(user_id);
+CREATE INDEX IF NOT EXISTS idx_friendships_requester_id ON friendships(requester_id);
+CREATE INDEX IF NOT EXISTS idx_friendships_addressee_id ON friendships(addressee_id);
+CREATE INDEX IF NOT EXISTS idx_friendships_status ON friendships(status);
+CREATE INDEX IF NOT EXISTS idx_user_activity_user_id ON user_activity(user_id);
+CREATE INDEX IF NOT EXISTS idx_user_activity_created_at ON user_activity(created_at DESC);
+
+-- Trigger for user_profiles updated_at
+DROP TRIGGER IF EXISTS update_user_profiles_updated_at ON user_profiles;
+CREATE TRIGGER update_user_profiles_updated_at
+  BEFORE UPDATE ON user_profiles
+  FOR EACH ROW
+  EXECUTE FUNCTION update_updated_at_column();

@@ -18,6 +18,8 @@ import Analytics from './pages/Analytics';
 import LikedTracks from './pages/LikedTracks';
 import History from './pages/History';
 import Settings from './pages/Settings';
+import Friends from './pages/Friends';
+import UserProfile from './pages/UserProfile';
 import './index.css';
 
 // Protected Route wrapper
@@ -126,6 +128,8 @@ function App() {
           <Route path="liked" element={<LikedTracks />} />
           <Route path="history" element={<History />} />
           <Route path="settings" element={<Settings />} />
+          <Route path="friends" element={<Friends />} />
+          <Route path="profile/:userId" element={<UserProfile />} />
         </Route>
 
         {/* Catch all */}

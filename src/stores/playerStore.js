@@ -212,11 +212,57 @@ const usePlayerStore = create((set, get) => ({
     set({ queue: [...state.queue, track] });
   },
 
+  // Add next in queue
+  addNext: (track) => {
+    const state = get();
+    const newQueue = [...state.queue];
+    newQueue.splice(state.queueIndex + 1, 0, track);
+    set({ queue: newQueue });
+  },
+
   // Remove from queue
   removeFromQueue: (index) => {
     const state = get();
     const newQueue = state.queue.filter((_, i) => i !== index);
-    set({ queue: newQueue });
+    let newIndex = state.queueIndex;
+    if (index < state.queueIndex) {
+      newIndex = state.queueIndex - 1;
+    }
+    set({ queue: newQueue, queueIndex: Math.max(0, newIndex) });
+  },
+
+  // Move track in queue
+  moveInQueue: (fromIndex, toIndex) => {
+    const state = get();
+    const newQueue = [...state.queue];
+    const [removed] = newQueue.splice(fromIndex, 1);
+    newQueue.splice(toIndex, 0, removed);
+    
+    // Adjust current index if needed
+    let newIndex = state.queueIndex;
+    if (fromIndex === state.queueIndex) {
+      newIndex = toIndex;
+    } else if (fromIndex < state.queueIndex && toIndex >= state.queueIndex) {
+      newIndex = state.queueIndex - 1;
+    } else if (fromIndex > state.queueIndex && toIndex <= state.queueIndex) {
+      newIndex = state.queueIndex + 1;
+    }
+    
+    set({ queue: newQueue, queueIndex: newIndex });
+  },
+
+  // Play specific track from queue
+  playFromQueue: (index) => {
+    const state = get();
+    const track = state.queue[index];
+    if (track) {
+      set({
+        currentTrack: track,
+        queueIndex: index,
+        currentTime: 0,
+        isPlaying: true,
+      });
+    }
   },
 
   // Clear queue
@@ -227,6 +273,38 @@ const usePlayerStore = create((set, get) => ({
   // Set queue
   setQueue: (queue, index = 0) => {
     set({ queue, queueIndex: index });
+  },
+
+  // Sleep timer
+  sleepTimer: null,
+  sleepTimerEnd: null,
+  
+  setSleepTimer: (minutes) => {
+    const state = get();
+    // Clear existing timer
+    if (state.sleepTimer) {
+      clearTimeout(state.sleepTimer);
+    }
+    
+    if (minutes === 0) {
+      set({ sleepTimer: null, sleepTimerEnd: null });
+      return;
+    }
+    
+    const endTime = Date.now() + minutes * 60 * 1000;
+    const timer = setTimeout(() => {
+      get().pause();
+      set({ sleepTimer: null, sleepTimerEnd: null });
+    }, minutes * 60 * 1000);
+    
+    set({ sleepTimer: timer, sleepTimerEnd: endTime });
+  },
+
+  getSleepTimerRemaining: () => {
+    const state = get();
+    if (!state.sleepTimerEnd) return null;
+    const remaining = Math.max(0, state.sleepTimerEnd - Date.now());
+    return Math.ceil(remaining / 1000 / 60);
   },
 }));
 

@@ -1,11 +1,14 @@
 import { 
   Play, Pause, SkipBack, SkipForward, 
   Volume2, VolumeX, Shuffle, Repeat, Repeat1,
-  Heart, ListMusic, Maximize2
+  Heart, ListMusic, Maximize2, Timer, Users
 } from 'lucide-react';
 import usePlayerStore from '../stores/playerStore';
+import useJamStore from '../stores/jamStore';
 import { useState, useEffect } from 'react';
 import { historyAPI } from '../services/api';
+import QueuePanel from './QueuePanel';
+import JamPanel from './JamPanel';
 
 const BottomPlayer = () => {
   const {
@@ -25,10 +28,35 @@ const BottomPlayer = () => {
     toggleMute,
     toggleShuffle,
     cycleRepeat,
+    setSleepTimer,
+    sleepTimerEnd,
   } = usePlayerStore();
+  
+  const { sessionCode } = useJamStore();
 
   const [isLiked, setIsLiked] = useState(false);
   const [showQueue, setShowQueue] = useState(false);
+  const [showJam, setShowJam] = useState(false);
+  const [showSleepTimer, setShowSleepTimer] = useState(false);
+  const [sleepRemaining, setSleepRemaining] = useState(null);
+
+  // Sleep timer countdown
+  useEffect(() => {
+    if (!sleepTimerEnd) {
+      setSleepRemaining(null);
+      return;
+    }
+    
+    const interval = setInterval(() => {
+      const remaining = Math.max(0, sleepTimerEnd - Date.now());
+      setSleepRemaining(Math.ceil(remaining / 1000 / 60));
+      if (remaining <= 0) {
+        setSleepRemaining(null);
+      }
+    }, 1000);
+    
+    return () => clearInterval(interval);
+  }, [sleepTimerEnd]);
 
   useEffect(() => {
     const checkLiked = async () => {
@@ -243,15 +271,79 @@ const BottomPlayer = () => {
         </div>
 
         {/* Volume & Extra Controls */}
-        <div className="flex items-center gap-3 w-72 justify-end flex-shrink-0">
+        <div className="flex items-center gap-2 w-80 justify-end flex-shrink-0">
+          {/* Sleep Timer */}
+          <div className="relative">
+            <button
+              onClick={() => setShowSleepTimer(!showSleepTimer)}
+              className={`p-2 rounded-lg transition-colors relative ${
+                sleepRemaining 
+                  ? 'text-fuchsia-400 bg-fuchsia-500/10' 
+                  : 'text-[rgb(var(--text-muted))] hover:text-[rgb(var(--text-primary))]'
+              }`}
+              title="Sleep Timer"
+            >
+              <Timer className="w-5 h-5" />
+              {sleepRemaining && (
+                <span className="absolute -top-1 -right-1 text-[9px] bg-fuchsia-500 text-white px-1 rounded-full">
+                  {sleepRemaining}m
+                </span>
+              )}
+            </button>
+            
+            {showSleepTimer && (
+              <div className="absolute bottom-full right-0 mb-2 w-48 glass-card py-2 z-50 shadow-2xl">
+                <p className="px-3 py-1 text-[10px] font-semibold text-[rgb(var(--text-muted))] uppercase">
+                  Sleep Timer
+                </p>
+                {[0, 15, 30, 45, 60, 90].map((mins) => (
+                  <button
+                    key={mins}
+                    onClick={() => {
+                      setSleepTimer(mins);
+                      setShowSleepTimer(false);
+                    }}
+                    className={`w-full px-3 py-2 text-sm text-left hover:bg-[rgba(var(--text-primary),0.05)] 
+                              transition-colors ${sleepRemaining === mins ? 'text-fuchsia-400' : 'text-[rgb(var(--text-secondary))]'}`}
+                  >
+                    {mins === 0 ? 'Off' : `${mins} minutes`}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Queue */}
           <button
             onClick={() => setShowQueue(!showQueue)}
-            className="p-2 text-[rgb(var(--text-muted))] hover:text-[rgb(var(--text-primary))] transition-colors"
+            className={`p-2 rounded-lg transition-colors ${
+              showQueue 
+                ? 'text-fuchsia-400 bg-fuchsia-500/10' 
+                : 'text-[rgb(var(--text-muted))] hover:text-[rgb(var(--text-primary))]'
+            }`}
+            title="Queue"
           >
             <ListMusic className="w-5 h-5" />
           </button>
+
+          {/* Jam / Listen Together */}
+          <button
+            onClick={() => setShowJam(!showJam)}
+            className={`p-2 rounded-lg transition-colors relative ${
+              showJam || sessionCode
+                ? 'text-fuchsia-400 bg-fuchsia-500/10' 
+                : 'text-[rgb(var(--text-muted))] hover:text-[rgb(var(--text-primary))] hover:bg-[rgba(var(--text-primary),0.05)]'
+            }`}
+            title="Listen Together"
+          >
+            <Users className="w-5 h-5" />
+            {sessionCode && (
+              <span className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-green-500 rounded-full animate-pulse" />
+            )}
+          </button>
           
-          <div className="flex items-center gap-2 group">
+          {/* Volume */}
+          <div className="flex items-center gap-1.5 group">
             <button
               onClick={toggleMute}
               className="p-2 text-[rgb(var(--text-muted))] hover:text-[rgb(var(--text-primary))] transition-colors"
@@ -278,6 +370,12 @@ const BottomPlayer = () => {
           </button>
         </div>
       </div>
+      
+      {/* Queue Panel */}
+      <QueuePanel isOpen={showQueue} onClose={() => setShowQueue(false)} />
+      
+      {/* Jam Panel */}
+      <JamPanel isOpen={showJam} onClose={() => setShowJam(false)} />
     </div>
   );
 };

@@ -110,4 +110,32 @@ export const recommendationsAPI = {
   getRadio: (trackId, limit = 25) => api.get(`/recommendations/radio/${trackId}`, { params: { limit } }),
 };
 
+// Friends API
+export const friendsAPI = {
+  // Search users
+  searchUsers: (query) => api.get('/friends/search', { params: { q: query } }),
+  
+  // Friends list
+  getFriends: () => api.get('/friends'),
+  
+  // Friend requests
+  getRequests: () => api.get('/friends/requests'),
+  getSentRequests: () => api.get('/friends/requests/sent'),
+  sendRequest: (userId) => api.post(`/friends/request/${userId}`),
+  acceptRequest: (requestId) => api.post(`/friends/accept/${requestId}`),
+  declineRequest: (requestId) => api.delete(`/friends/request/${requestId}`),
+  
+  // Remove/unfriend
+  removeFriend: (userId) => api.delete(`/friends/${userId}`),
+  
+  // Profiles
+  getProfile: (userId) => api.get(`/friends/profile/${userId}`),
+  updateProfile: (data) => api.put('/friends/profile', data),
+  updateStatus: (status, currentlyListening) => api.put('/friends/status', { status, currently_listening: currentlyListening }),
+  
+  // Activity & suggestions
+  getActivityFeed: () => api.get('/friends/activity'),
+  getSuggestions: () => api.get('/friends/suggestions'),
+};
+
 export default api;
